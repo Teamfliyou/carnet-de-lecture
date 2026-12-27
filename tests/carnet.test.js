@@ -4,6 +4,7 @@ import { applyProgress, computeStats, emptyBook, isoDay, normalizeForm, streak, 
 import { addResults, completeBook, isbnOf, searchBooks } from '../src/lib/search.js';
 import { fromBnf, fromGoogle, fromOpenLibrary, sameBook } from '../src/lib/sources.js';
 import { GENRES, guessGenre } from '../src/lib/genres.js';
+import { isNewer, updateFrom } from '../src/lib/update.js';
 import { makeBackup, parseBackup } from '../src/lib/store.js';
 
 const mk = (x) => ({ ...emptyBook(), id: 'a', title: 'T', pages: 300, chapters: 20, ...x });
@@ -111,4 +112,14 @@ test('la sauvegarde se relit à l’identique et refuse un autre fichier', () =>
   assert.deepEqual(parseBackup(makeBackup([book], [session])), { books: [book], sessions: [session] });
   assert.throws(() => parseBackup('{"a":1}'));
   assert.throws(() => parseBackup('pas du json'));
+});
+
+test('seule une version plus récente est proposée', () => {
+  assert.ok(isNewer('v1.1.10', '1.1.9'));
+  assert.ok(isNewer('1.2.0', '1.1.99'));
+  assert.ok(!isNewer('v1.1.0', '1.1.0'));
+  assert.ok(!isNewer('v1.0.9', '1.1.0'));
+  const r = { tag_name: 'v1.1.4', assets: [{ name: 'a.apk', browser_download_url: 'u' }] };
+  assert.deepEqual(updateFrom(r, '1.1.0'), { version: '1.1.4', url: 'u' });
+  assert.equal(updateFrom({ tag_name: 'v9.0.0', assets: [] }, '1.1.0'), null);
 });

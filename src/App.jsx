@@ -3,6 +3,7 @@ import { App as NativeApp } from '@capacitor/app';
 import { applyProgress, emptyBook, newId, normalizeForm, sessionsOf, today, undoProgress } from './lib/reading.js';
 import { loadAll, makeBackup, parseBackup, saveGoogleKey, write } from './lib/store.js';
 import { coverFromUrl, isNative, shareBackup } from './lib/device.js';
+import { checkUpdate, installUpdate } from './lib/update.js';
 import Library from './views/Library.jsx';
 import Search from './views/Search.jsx';
 import Detail from './views/Detail.jsx';
@@ -21,6 +22,8 @@ export default function App() {
   const [stack, setStack] = useState([{ view: 'library' }]);
   const [toast, setToast] = useState('');
   const [fatal, setFatal] = useState('');
+  const [update, setUpdate] = useState(null);
+  const [installing, setInstalling] = useState(false);
   const main = useRef(null);
   const dataRef = useRef(null);
   dataRef.current = data;
@@ -29,6 +32,32 @@ export default function App() {
   useEffect(() => {
     loadAll().then(setData, () => setFatal('Impossible d’ouvrir le carnet sur cet appareil. Fermez puis relancez l’application.'));
   }, []);
+
+  // À l'ouverture et à chaque retour dans l'application, au plus une fois par heure.
+  useEffect(() => {
+    let last = 0;
+    const look = () => {
+      if (document.hidden || Date.now() - last < 3600e3) return;
+      last = Date.now();
+      checkUpdate(__APP_VERSION__).then((u) => u && setUpdate(u), () => {});
+    };
+    look();
+    document.addEventListener('visibilitychange', look);
+    return () => document.removeEventListener('visibilitychange', look);
+  }, []);
+
+  const runUpdate = async () => {
+    setInstalling(true);
+    try { await installUpdate(update); } catch { window.open(update.url, '_blank'); }
+    setInstalling(false);
+  };
+  const lookNow = async () => {
+    try {
+      const u = await checkUpdate(__APP_VERSION__);
+      setUpdate(u);
+      setToast(u ? `La version ${u.version} est disponible.` : 'Vous avez la dernière version.');
+    } catch { setToast('Impossible de vérifier pour l’instant.'); }
+  };
 
   const go = (view, extra) => setStack((s) => [...s, { view, ...extra }]);
   const tab = (view) => setStack(view === 'library' ? [{ view }] : [{ view: 'library' }, { view }]);
@@ -148,6 +177,12 @@ export default function App() {
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>
         </button>
       </header>
+      {update && (
+        <div className="update" role="status">
+          <span>La version {update.version} est prête.</span>
+          <button type="button" className="btn pink" disabled={installing} onClick={runUpdate}>{installing ? 'Téléchargement…' : 'Mettre à jour'}</button>
+        </div>
+      )}
       <main ref={main}>
         {here.view === 'library' && <Library books={data.books} onOpen={(id) => go('detail', { id })} onAdd={() => tab('search')} />}
         {here.view === 'search' && (
@@ -170,7 +205,7 @@ export default function App() {
         {here.view === 'stats' && <Stats books={data.books} sessions={data.sessions} />}
         {here.view === 'settings' && (
           <Settings
-            googleKey={data.googleKey} onExport={exportBackup} onImport={importBackup}
+            googleKey={data.googleKey} onExport={exportBackup} onImport={importBackup} onLook={isNative ? lookNow : null}
             onKey={async (k) => {
               try { await saveGoogleKey(k); setData((d) => ({ ...d, googleKey: k })); setToast('Clé enregistrée.'); }
               catch { setToast('La clé n’a pas pu être enregistrée.'); }

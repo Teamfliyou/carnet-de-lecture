@@ -163,3 +163,4 @@ textarea { padding: 10px 12px; line-height: 1.5; resize: vertical; }
 .editions button { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 10px 12px; min-height: 56px; border: 2px solid #ecdcf4; border-radius: 12px; background: #fff; }
 .editions button[aria-pressed=true] { border-color: var(--purple); }
 .editions span { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.update { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: #ecdcf4; color: var(--plum); font-weight: 700; }

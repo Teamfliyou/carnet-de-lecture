@@ -18,11 +18,18 @@ L'APK apparaît à la racine : `carnet-de-lecture-1.1.0.apk`. Copiez-le sur le t
 | `npm run dev` | ouvre l'application dans le navigateur |
 | `npm run apk` | fabrique l'APK |
 | `npm run apk:install` | fabrique l'APK et l'installe sur le téléphone branché en USB |
+| `npm run maj` | publie une mise à jour |
 | `npm test` | lance les tests |
 
-## Mettre à jour
+## Publier une mise à jour
 
-Augmentez `version` dans `package.json`, puis relancez `npm run apk`. Le nouvel APK s'installe par-dessus l'ancien et garde les livres, tant que `android/app/carnet.keystore` reste le même. Ce fichier n'est pas envoyé sur GitHub : gardez-en une copie. S'il manque, `npm run apk` en crée un autre, et il faudra désinstaller l'ancienne application (faites une sauvegarde avant).
+```
+npm run maj -- "ce qui change"
+```
+
+La commande lance les tests puis envoie le code sur GitHub. GitHub fabrique l'APK, lui donne un nouveau numéro et le publie dans les Releases. L'application le propose ensuite en haut de l'écran ; Android demande une confirmation avant d'installer. Les livres sont conservés.
+
+La clé `android/app/carnet.keystore` signe les versions. Elle n'est pas dans le dépôt : gardez-en une copie. GitHub la reçoit par le secret `ANDROID_KEYSTORE_BASE64` (Settings, Secrets and variables, Actions).
 
 ## Où sont les données
 

@@ -9,7 +9,8 @@
     "build": "vite build",
     "test": "node --test",
     "apk": "node scripts/apk.mjs",
-    "apk:install": "node scripts/apk.mjs --install"
+    "apk:install": "node scripts/apk.mjs --install",
+    "maj": "node scripts/maj.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.2",

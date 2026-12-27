@@ -1,6 +1,6 @@
 apply plugin: 'com.android.application'
 
-// La version vient de package.json : 1.2.3 devient le code 10203.
+// La version vient de package.json : 1.2.3 devient le code 1020003.
 def appVersion = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
 def v = appVersion.tokenize('.')*.toInteger()
 
@@ -11,7 +11,7 @@ android {
         applicationId "fr.carnet.lecture"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode v[0] * 10000 + v[1] * 100 + v[2]
+        versionCode v[0] * 1000000 + v[1] * 10000 + v[2]
         versionName appVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

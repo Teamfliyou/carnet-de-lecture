@@ -1,0 +1,50 @@
+name: APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: npm test
+      - name: Clé de signature
+        env:
+          KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::Le secret ANDROID_KEYSTORE_BASE64 manque."
+            exit 1
+          fi
+          printf '%s' "$KEY" | base64 -d > android/app/carnet.keystore
+      - name: Numéro de version
+        run: |
+          VERSION="$(node -p "require('./package.json').version.split('.').slice(0, 2).join('.')").$GITHUB_RUN_NUMBER"
+          npm version "$VERSION" --no-git-tag-version --allow-same-version
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - run: npm run apk
+      - name: Publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v$VERSION" "carnet-de-lecture-$VERSION.apk" --target "$GITHUB_SHA" --title "Version $VERSION" --notes "$(git log -1 --pretty=%s)" --latest

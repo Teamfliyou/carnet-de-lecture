@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-export default function Settings({ googleKey, onExport, onImport, onKey }) {
+export default function Settings({ googleKey, onExport, onImport, onKey, onLook }) {
   const [key, setKey] = useState(googleKey);
   return (
     <div className="sheet plain">
@@ -26,6 +26,11 @@ export default function Settings({ googleKey, onExport, onImport, onKey }) {
         <label className="field">Clé d’API<input type="text" value={key} autoComplete="off" autoCapitalize="off" spellCheck="false" onChange={(e) => setKey(e.target.value)} /></label>
         <div className="actions"><button type="submit" className="btn purple">Enregistrer la clé</button></div>
       </form>
+      <div>
+        <h3>Version {__APP_VERSION__}</h3>
+        <p className="text">Les nouvelles versions vous sont proposées en haut de l’écran. Vos livres sont conservés.</p>
+        {onLook && <div className="actions"><button type="button" className="btn line" onClick={onLook}>Chercher une mise à jour</button></div>}
+      </div>
       <p className="small muted">Informations fournies par Apple Books, la Bibliothèque nationale de France, Google Livres, Open Library et Wikipédia (textes sous licence CC BY-SA).</p>
     </div>
   );
