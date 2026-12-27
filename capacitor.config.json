@@ -1,0 +1,9 @@
+{
+  "appId": "fr.carnet.lecture",
+  "appName": "Carnet de lecture",
+  "webDir": "dist",
+  "backgroundColor": "#f6dfeb",
+  "plugins": {
+    "SystemBars": { "style": "LIGHT", "initialViewportFitValueHint": "cover" }
+  }
+}
